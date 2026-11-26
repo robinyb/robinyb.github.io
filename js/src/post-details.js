@@ -97,3 +97,54 @@ $(document).ready(function () {
       }) : NexT.utils.displaySidebar();
   }
 });
+
+// Default to giscus on NexT article detail pages, not on About or index pages.
+(function () {
+  function mountComments() {
+    var container = document.querySelector('.page-post-detail #content');
+    var articleType = document.querySelector('meta[property="og:type"][content="article"]');
+    if (/^\/about(?:\/|$)/i.test(window.location.pathname) || !articleType ||
+        !container || !container.querySelector('article.post') ||
+        document.getElementById('comments')) {
+      return;
+    }
+
+    var section = document.createElement('section');
+    section.id = 'comments';
+    section.className = 'comments';
+    section.setAttribute('aria-label', '评论');
+    var mount = document.createElement('div');
+    mount.className = 'giscus';
+    section.appendChild(mount);
+    container.appendChild(section);
+
+    var script = document.createElement('script');
+    var attributes = {
+      'data-repo': 'robinyb/robinyb.github.io',
+      'data-repo-id': 'MDEwOlJlcG9zaXRvcnkxMTY2ODc5NDY=',
+      'data-category': 'Announcements',
+      'data-category-id': 'DIC_kwDOBvSESs4DMAzO',
+      'data-mapping': 'pathname',
+      'data-strict': '1',
+      'data-reactions-enabled': '1',
+      'data-emit-metadata': '0',
+      'data-input-position': 'top',
+      'data-theme': 'light',
+      'data-lang': 'zh-CN',
+      'data-loading': 'lazy',
+      'crossorigin': 'anonymous'
+    };
+    Object.keys(attributes).forEach(function (key) {
+      script.setAttribute(key, attributes[key]);
+    });
+    script.async = true;
+    script.src = 'https://giscus.app/client.js';
+    section.appendChild(script);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountComments);
+  } else {
+    mountComments();
+  }
+})();
